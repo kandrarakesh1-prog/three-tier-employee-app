@@ -5,36 +5,78 @@ pipeline {
         skipDefaultCheckout()
     }
 
+    environment {
+        DOCKERHUB_USERNAME = 'rakesh0434'
+    }
+
     stages {
-        stage('Checkout') {
+
+        stage('Clean Workspace') {
             steps {
                 deleteDir()
-                checkout scm
-                echo 'Source code checked out successfully'
             }
         }
 
-        stage('Docker Check') {
+        stage('Checkout') {
             steps {
-                sh 'docker --version'
-                sh 'docker compose version'
+                checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Build Images') {
             steps {
                 sh 'docker compose build'
             }
         }
 
-        stage('Deploy') {
+        stage('Tag Images') {
             steps {
-                sh 'docker compose down || true'
-                sh 'docker compose up -d'
+                sh '''
+                    docker tag three-tier-employee-app-pipeline-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:${BUILD_NUMBER}
+                    docker tag three-tier-employee-app-pipeline-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:${BUILD_NUMBER}
+                    docker tag three-tier-employee-app-pipeline-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:${BUILD_NUMBER}
+
+                    docker tag three-tier-employee-app-pipeline-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:latest
+                    docker tag three-tier-employee-app-pipeline-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:latest
+                    docker tag three-tier-employee-app-pipeline-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:latest
+                '''
             }
         }
 
-        stage('Verify') {
+        stage('Push Images to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+
+                        docker push ${DOCKERHUB_USERNAME}/employee-frontend:${BUILD_NUMBER}
+                        docker push ${DOCKERHUB_USERNAME}/employee-backend:${BUILD_NUMBER}
+                        docker push ${DOCKERHUB_USERNAME}/employee-mysql:${BUILD_NUMBER}
+
+                        docker push ${DOCKERHUB_USERNAME}/employee-frontend:latest
+                        docker push ${DOCKERHUB_USERNAME}/employee-backend:latest
+                        docker push ${DOCKERHUB_USERNAME}/employee-mysql:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    docker compose down || true
+                    docker compose up -d
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
             steps {
                 sh 'docker compose ps'
             }
@@ -42,12 +84,16 @@ pipeline {
     }
 
     post {
+        always {
+            sh 'docker logout || true'
+        }
+
         success {
-            echo 'Pipeline completed successfully'
+            echo 'Build, push, and deployment completed successfully.'
         }
 
         failure {
-            echo 'Pipeline failed. Check Console Output'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
