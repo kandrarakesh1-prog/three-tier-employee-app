@@ -1,9 +1,15 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout()
+    }
+
     stages {
         stage('Checkout') {
             steps {
+                deleteDir()
+                checkout scm
                 echo 'Source code checked out successfully'
             }
         }
