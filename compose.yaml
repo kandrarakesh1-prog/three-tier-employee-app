@@ -1,7 +1,6 @@
 services:
   mysql:
     image: mysql:8.0
-    container_name: employee-mysql
     restart: always
 
     environment:
@@ -12,7 +11,8 @@ services:
       - "3306:3306"
 
     volumes:
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
@@ -28,7 +28,6 @@ services:
     build:
       context: ./backend
 
-    container_name: employee-backend
     restart: always
 
     environment:
@@ -53,7 +52,6 @@ services:
     build:
       context: ./frontend
 
-    container_name: employee-frontend
     restart: always
 
     ports:
@@ -68,3 +66,6 @@ services:
 networks:
   employee-network:
     driver: bridge
+
+volumes:
+  mysql-data:
