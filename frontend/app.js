@@ -2,7 +2,7 @@ const tableBody = document.getElementById("employee-table-body");
 
 async function loadEmployees() {
     try {
-        const response = await fetch("http://localhost:5000/api/employees");
+        const response = await fetch("http://13.60.188.58:5000/api/employees");
         const employees = await response.json();
 
         tableBody.innerHTML = "";
