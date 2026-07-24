@@ -32,13 +32,13 @@ pipeline {
         stage('Tag Images') {
             steps {
                 sh '''
-                    docker tag three-tier-employee-app-pipeline-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:${BUILD_NUMBER}
-                    docker tag three-tier-employee-app-pipeline-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:${BUILD_NUMBER}
-                    docker tag three-tier-employee-app-pipeline-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:${BUILD_NUMBER}
+                    docker tag three-tier-employee-app-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:${BUILD_NUMBER}
+                    docker tag three-tier-employee-app-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:${BUILD_NUMBER}
+                    docker tag three-tier-employee-app-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:${BUILD_NUMBER}
 
-                    docker tag three-tier-employee-app-pipeline-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:latest
-                    docker tag three-tier-employee-app-pipeline-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:latest
-                    docker tag three-tier-employee-app-pipeline-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:latest
+                    docker tag three-tier-employee-app-frontend:latest ${DOCKERHUB_USERNAME}/employee-frontend:latest
+                    docker tag three-tier-employee-app-backend:latest ${DOCKERHUB_USERNAME}/employee-backend:latest
+                    docker tag three-tier-employee-app-mysql:latest ${DOCKERHUB_USERNAME}/employee-mysql:latest
                 '''
             }
         }
